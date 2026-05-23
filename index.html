@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spectra — AI Code Visualizer</title>
+  <meta name="description" content="Paste any code. See the flow. Understand logic instantly.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-logo">◈ spectra</div>
+    <div class="nav-dots" id="navDots">
+      <button class="dot active" data-slide="0"></button>
+      <button class="dot" data-slide="1"></button>
+      <button class="dot" data-slide="2"></button>
+      <button class="dot" data-slide="3"></button>
+    </div>
+    <div class="nav-arrows">
+      <button class="arrow-btn" id="prevBtn">←</button>
+      <button class="arrow-btn" id="nextBtn">→</button>
+    </div>
+  </nav>
+
+  <div class="slides-container" id="slidesContainer">
+
+    <!-- SLIDE 0: HERO — animated flow preview -->
+    <section class="slide slide-hero">
+      <div class="pixel-grid"></div>
+      <div class="slide-inner hero-layout">
+        <div class="hero-left">
+          <div class="hero-tag">// code → flow</div>
+          <h1 class="hero-title">paste code.<br>see it move.</h1>
+          <p class="hero-sub">spectra reads your code and draws the execution path. every branch. every loop. every decision. visual.</p>
+          <div class="hero-actions">
+            <button class="btn-cta" onclick="goToSlide(1)">open studio →</button>
+            <span class="hero-hint">or press → to explore</span>
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="hero-preview">
+            <div class="preview-bar">
+              <span class="preview-dot red"></span>
+              <span class="preview-dot yellow"></span>
+              <span class="preview-dot green"></span>
+              <span class="preview-filename">binarySearch.js</span>
+            </div>
+            <div class="preview-body">
+              <div class="preview-code">
+<span class="kw">function</span> <span class="fn">binarySearch</span>(arr, target) {
+  <span class="kw">let</span> low = <span class="num">0</span>, high = arr.length - <span class="num">1</span>;
+  <span class="kw">while</span> (low <= high) {
+    <span class="kw">let</span> mid = Math.floor((low + high) / <span class="num">2</span>);
+    <span class="kw">if</span> (arr[mid] === target) <span class="kw">return</span> mid;
+    <span class="kw">if</span> (arr[mid] < target) low = mid + <span class="num">1</span>;
+    <span class="kw">else</span> high = mid - <span class="num">1</span>;
+  }
+  <span class="kw">return</span> <span class="num">-1</span>;
+}</div>
+              <div class="preview-arrow">→</div>
+              <div class="preview-flow">
+<div class="pf-node pf-start">▶ binarySearch()</div>
+<div class="pf-line"></div>
+<div class="pf-node pf-io">◻ low=0, high=n-1</div>
+<div class="pf-line"></div>
+<div class="pf-node pf-dec">◇ low <= high?</div>
+<div class="pf-line"></div>
+<div class="pf-node pf-proc">◆ mid = (low+high)/2</div>
+<div class="pf-line"></div>
+<div class="pf-node pf-dec">◇ arr[mid] == target?</div>
+<div class="pf-branch">
+  <div class="pf-branch-left">
+    <div class="pf-line"></div>
+    <div class="pf-node pf-end">■ return mid</div>
+  </div>
+  <div class="pf-branch-right">
+    <div class="pf-line"></div>
+    <div class="pf-node pf-dec">◇ < target?</div>
+  </div>
+</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 1: DEMO -->
+    <section class="slide slide-demo">
+      <div class="demo-layout">
+        <div class="demo-left">
+          <div class="panel-bar">
+            <span class="panel-label">▌ input code</span>
+            <div class="sample-group">
+              <button class="pill-btn" onclick="loadSample('fibonacci')">fibonacci</button>
+              <button class="pill-btn" onclick="loadSample('binary')">binary search</button>
+              <button class="pill-btn" onclick="loadSample('api')">api handler</button>
+            </div>
+          </div>
+          <textarea id="codeInput" spellcheck="false" placeholder="paste your code here...
+
+function fibonacci(n) {
+  if (n <= 1) return n;
+  return fibonacci(n - 1) + fibonacci(n - 2);
+}"></textarea>
+          <div class="panel-footer">
+            <span class="char-count" id="charCount">0 chars</span>
+            <button class="btn-analyze" onclick="analyzeCode()">
+              <span class="btn-text">visualize →</span>
+              <span class="btn-loading" style="display:none"><span class="spinner"></span> analyzing...</span>
+            </button>
+          </div>
+        </div>
+        <div class="demo-right">
+          <div class="panel-bar">
+            <span class="panel-label">▌ flow diagram</span>
+            <div class="flow-stats" id="flowStats" style="display:none">
+              <span id="nodeCount">0</span> nodes · <span id="decisionCount">0</span> decisions · <span id="langStat">—</span>
+            </div>
+          </div>
+          <div class="flow-area" id="flowArea">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-ascii">
+┌───────────────────┐
+│                   │
+│    ◇              │
+│    │              │
+│    ◆              │
+│    │              │
+│    ■              │
+│                   │
+│  paste code &amp;    │
+│  click visualize  │
+│                   │
+└───────────────────┘</div>
+            </div>
+            <div class="flow-canvas" id="flowCanvas" style="display:none">
+              <svg id="flowSvg"></svg>
+            </div>
+          </div>
+          <div class="summary-bar" id="summaryBar" style="display:none">
+            <span class="sum-item">complexity: <b id="complexityVal">—</b></span>
+            <span class="sum-sep">│</span>
+            <span class="sum-item">lang: <b id="languageVal">—</b></span>
+            <span class="sum-sep">│</span>
+            <span class="sum-item">insight: <b id="insightVal">—</b></span>
+          </div>
+          <div class="node-detail" id="nodeDetail" style="display:none">
+            <div class="nd-head">
+              <span>▌ node detail</span>
+              <button class="nd-close" onclick="closeDetail()">✕</button>
+            </div>
+            <div class="nd-body">
+              <div class="nd-row"><span class="nd-lbl">type</span><span class="nd-val" id="detailType">—</span></div>
+              <div class="nd-row"><span class="nd-lbl">label</span><span class="nd-val mono" id="detailLabel">—</span></div>
+              <div class="nd-row"><span class="nd-lbl">next</span><div class="nd-conn" id="detailConn"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: WHAT IT DOES -->
+    <section class="slide slide-what">
+      <div class="slide-inner">
+        <div class="section-tag">// what it does</div>
+        <h2 class="section-title">code in.<br>flow out.</h2>
+        <div class="what-grid">
+          <div class="what-card">
+            <div class="what-visual">
+<pre class="what-ascii">┌──────┐
+│ start│
+└──┬───┘
+   ▼
+┌──────┐
+│ mid? │
+└──┬───┘</pre>
+            </div>
+            <h3>flow detection</h3>
+            <p>maps every entry point, branch, loop, and termination into a visual diagram.</p>
+          </div>
+          <div class="what-card">
+            <div class="what-visual">
+<pre class="what-ascii">  ┌───┐
+  │ a │
+  └─┬─┘
+  ┌─┴─┐
+┌─┴─┐ ┌─┴─┐
+│ b │ │ c │
+└───┘ └───┘</pre>
+            </div>
+            <h3>branch mapping</h3>
+            <p>every if/else, switch, conditional. all paths visible at once.</p>
+          </div>
+          <div class="what-card">
+            <div class="what-visual">
+<pre class="what-ascii">O(1) ........... fast
+O(log n) ....... good
+O(n) .......... fair
+O(n²) ........ slow
+O(2^n) ....... danger</pre>
+            </div>
+            <h3>complexity</h3>
+            <p>instant time complexity estimation. see algorithmic efficiency at a glance.</p>
+          </div>
+        </div>
+        <div class="what-bottom">
+          <div class="what-stat-row">
+            <div class="ws-item"><span class="ws-num">12+</span><span class="ws-lbl">languages</span></div>
+            <div class="ws-sep">│</div>
+            <div class="ws-item"><span class="ws-num">1.8s</span><span class="ws-lbl">avg analysis</span></div>
+            <div class="ws-sep">│</div>
+            <div class="ws-item"><span class="ws-num">0</span><span class="ws-lbl">server calls</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CTA -->
+    <section class="slide slide-cta">
+      <div class="slide-inner">
+        <div class="cta-ascii">
+<pre>
+  ┌─────┐     ┌─────┐     ┌─────┐
+  │paste│ ──→ │parse│ ──→ │ see │
+  └─────┘     └─────┘     └─────┘
+</pre>
+        </div>
+        <h2 class="cta-title">stop reading code<br>line by line.</h2>
+        <p class="cta-sub">see the flow. understand the logic. in seconds.</p>
+        <button class="btn-cta" onclick="goToSlide(1)">open spectra →</button>
+        <div class="footer-line">
+          <span>◈ spectra</span>
+          <span>built with mimo ai</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
